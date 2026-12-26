@@ -248,8 +248,11 @@ export function App() {
         <Canvas />
         <Constellation scale={scale} onLineHover={onLineHover} />
         <TeamRail showFit={!isIdentity(view)} onFit={fitTeam} />
-        <BuildCard />
-        <ReviewerCard />
+        {/* Builder and reviewer update cards stack top right, 12px apart (Clara: the reviewer's sat far below). */}
+        <div className="card-stack">
+          <BuildCard />
+          <ReviewerCard />
+        </div>
         {suggestion && recCardOpen && <RecommendationCard />}
         {sectionsLine && <SectionsPanel />}
         {rightPanel === 'receipt' && <ReceiptPanel onToast={showToast} />}

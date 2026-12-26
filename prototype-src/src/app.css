@@ -879,8 +879,10 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 }
 .build-card { right: 37px; top: 72px; width: 432px; }
 .rec-card { right: 24px; top: 420px; width: 398px; padding-left: 16px; }
-/* The reviewer's update card lines up with the builder's card above it. */
-.rec-card.reviewer-card { right: 37px; width: 432px; padding-left: 14px; }
+/* Builder and reviewer update cards share one column top right, 12px apart. */
+.card-stack { position: absolute; right: 37px; top: 72px; width: 432px; display: flex; flex-direction: column; gap: 12px; z-index: 14; pointer-events: none; }
+.card-stack > * { position: relative; right: auto; top: auto; width: auto; pointer-events: auto; }
+.rec-card.reviewer-card { padding-left: 14px; }
 .build-card__header { display: flex; align-items: center; gap: 10px; }
 .build-card__header > div { flex: 1; min-width: 0; }
 .build-card__name { margin: 0; font-size: 13px; font-weight: 600; line-height: 17px; }
