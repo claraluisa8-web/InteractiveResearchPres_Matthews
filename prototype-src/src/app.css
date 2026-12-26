@@ -485,10 +485,12 @@ button { cursor: pointer; }
   height: 32px;
   display: grid;
   place-items: center;
-  padding: 1px 0 0; /* plus sits on its glyph center, a touch low */
+  padding: 0;
   border-radius: 50%;
   transition: background var(--pmr-t-hover) var(--pmr-ease), border-color var(--pmr-t-hover) var(--pmr-ease);
 }
+/* The codicon's ink sits 0.5px up and left in its box; this centres it on the circle (measured, Chrome and Safari). */
+.plus .codicon { transform: translate(0.5px, 0.5px); }
 .plus:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--pmr-btn-2-stroke); }
 .plus.is-open { background: var(--pmr-lavender); border-color: var(--pmr-lavender); color: var(--pmr-text-on-accent); }
 
