@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddMenu } from './components/AddMenu';
 import { AgentPopover } from './components/AgentPopover';
-import { BuildCard, Legend, RecommendationCard } from './components/BuildCards';
+import { BuildCard, Legend, RecommendationCard, ReviewerCard } from './components/BuildCards';
 import { Canvas } from './components/Canvas';
 import { ConfigurePanel } from './components/ConfigurePanel';
 import { Constellation, type LineHover } from './components/Constellation';
@@ -249,6 +249,7 @@ export function App() {
         <Constellation scale={scale} onLineHover={onLineHover} />
         <TeamRail showFit={!isIdentity(view)} onFit={fitTeam} />
         <BuildCard />
+        <ReviewerCard />
         {suggestion && recCardOpen && <RecommendationCard />}
         {sectionsLine && <SectionsPanel />}
         {rightPanel === 'receipt' && <ReceiptPanel onToast={showToast} />}

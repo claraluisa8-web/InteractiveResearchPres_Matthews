@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { copy, t } from '../lib/copy';
 import { usePopupFocus } from '../lib/usePopupFocus';
 import { useEscape } from '../lib/escape';
@@ -107,6 +107,45 @@ export function BuildCard() {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/**
+ * The reviewer's update card (Clara: if the builder gets one, the reviewer should too). It sits in the
+ * reviewer's slot, where its tester suggestion appears, gives way to that suggestion for good, and closes
+ * once the issue is raised. It never holds up the issue (not counted by anythingOpen).
+ */
+export function ReviewerCard() {
+  const collaborators = useScenario((s) => s.collaborators);
+  const buildStarted = useScenario((s) => s.milestones.buildStarted);
+  const issueRaised = useScenario((s) => s.milestones.issueRaised);
+  // Once the reviewer has made its tester suggestion, that card speaks for it; this one doesn't come back.
+  const suggested = useScenario((s) => s.recommendation !== 'none' && s.recommendation !== 'skipped');
+  const panelOpen = useScenario((s) => !!(s.configure || s.rightPanel || s.sectionsLine || s.editor || s.specOpen));
+  const [hidden, setHidden] = useState(false);
+  const builder = firstOf(collaborators, 'builder');
+  const reviewer = collaborators.find((c) => c.role === 'reviewer' && c.status === 'active');
+  if (!builder || !reviewer || !buildStarted || issueRaised || suggested || panelOpen || hidden) return null;
+  return (
+    <section className="pmr-glass rec-card reviewer-card" aria-label={reviewer.name}>
+      <header className="build-card__header">
+        <Orb role="reviewer" size={28} />
+        <div>
+          <p className="build-card__name">{reviewer.name}</p>
+          <p className="build-card__meta">{`${subtitleFor(reviewer, collaborators)}  ·  ${t(copy.build.builderUpdate.metaSuffix)}`}</p>
+        </div>
+        <button
+          type="button"
+          className="icon-button build-card__close"
+          aria-label={t(copy.build.updateCardClose)}
+          data-tip={t(copy.build.updateCardClose)}
+          onClick={() => { log('click', { target: 'reviewerCardClose' }); setHidden(true); }}
+        >
+          <Icon name="close" />
+        </button>
+      </header>
+      <p className="build-card__body">{t(copy.build.reviewerUpdate.body, { builder: builder.name })}</p>
     </section>
   );
 }

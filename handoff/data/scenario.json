@@ -450,6 +450,13 @@
         "new": true
       }
     },
+    "reviewerUpdate": {
+      "body": {
+        "text": "Checking {builder}’s work against recurring-investments.yaml. I’ll flag anything that doesn’t match the spec.",
+        "new": true,
+        "note": "Clara: if the builder gets an update card, the reviewer should too. Shown once the build has started and a reviewer is on the team; it gives way to the reviewer's tester suggestion and closes when the issue is raised."
+      }
+    },
     "floatingFile": {
       "file": "PlanService.java",
       "meta": "Opened from {builder}  ·  agent-written",

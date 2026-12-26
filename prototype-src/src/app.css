@@ -879,6 +879,8 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 }
 .build-card { right: 37px; top: 72px; width: 432px; }
 .rec-card { right: 24px; top: 420px; width: 398px; padding-left: 16px; }
+/* The reviewer's update card lines up with the builder's card above it. */
+.rec-card.reviewer-card { right: 37px; width: 432px; padding-left: 14px; }
 .build-card__header { display: flex; align-items: center; gap: 10px; }
 .build-card__header > div { flex: 1; min-width: 0; }
 .build-card__name { margin: 0; font-size: 13px; font-weight: 600; line-height: 17px; }
@@ -1649,7 +1651,8 @@ textarea.input::placeholder { color: var(--pmr-text-2); opacity: 1; }
 /* P1/P5: user-entered names that don't fit end in an ellipsis; the full name is in the tooltip. */
 .truncate { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast--action { display: flex; align-items: center; gap: 12px; padding-right: 8px; pointer-events: auto; }
-.toast__action { height: 26px; padding: 0 12px 1px; border: 0; border-radius: var(--pmr-r-pill); background: var(--pmr-button); color: var(--pmr-text-on-accent); font: 500 12px/1 var(--pmr-font); cursor: pointer; }
+/* The toast's 9/11px padding lifts its text optically; the button shouldn't ride up with it, so it drops 1px to the toast's true centre. */
+.toast__action { position: relative; top: 1px; height: 26px; padding: 0 12px 1px; border: 0; border-radius: var(--pmr-r-pill); background: var(--pmr-button); color: var(--pmr-text-on-accent); font: 500 12px/1 var(--pmr-font); cursor: pointer; }
 .rail__item { position: relative; }
 .rail__marker-space { width: 18px; height: 18px; margin-left: auto; flex: none; }
 .rail__marker--button { position: absolute; right: 9px; top: 50%; margin: 0; border: 0; transform: translateY(-50%); cursor: pointer; }
