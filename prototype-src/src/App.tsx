@@ -40,6 +40,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'constellation' | 'code'>('constellation');
   const [dialog, setDialog] = useState<'startOver' | 'about' | 'export' | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [repliesHeight, setRepliesHeight] = useState(0);
   const [lineHover, setLineHover] = useState<LineHover | null>(null);
   const [fitting, setFitting] = useState(false);
   const toastTimer = useRef<number>();
@@ -213,6 +214,7 @@ export function App() {
     total: tops.length,
     editorIssue,
   });
+  const repliesRaised = pill.target === 'ready' && readyVisible;
   const issueLineVisible = milestones.issueRaised && countOpen(issues) > 0;
   const tr = copy.teammateReview;
   const reviewPending = milestones.prCreated && !milestones.teammateApproved && collaboratorsAll.some((c) => c.review === 'pending');
@@ -276,8 +278,9 @@ export function App() {
           onExportAll={() => { log('click', { target: 'exportAll' }); if (exportAllLogs()) showToast(t(copy.chrome.exportedAll)); }}
           onAbout={() => setDialog('about')}
         />
-        <Replies raised={pill.target === 'ready' && readyVisible} />
-        <Toast toast={toast} onAction={clearToast} />
+        <Replies raised={repliesRaised} onHeight={setRepliesHeight} />
+        {/* A toast never covers a reply bubble: it sits above the stack (8px gap) and slides up into place. */}
+        <Toast toast={toast} onAction={clearToast} bottom={repliesHeight > 0 ? (repliesRaised ? 126 : 84) + repliesHeight + 8 : undefined} />
         <Composer onToast={showToast} />
         <Legend
           items={[

@@ -854,7 +854,11 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .status-pill.is-button:hover { border-color: rgba(255, 255, 255, 0.28); }
 .composer__add.is-open { background: rgba(255, 255, 255, 0.12); }
 
-.toast-region { top: auto; bottom: 84px; }
+.toast-region { top: auto; bottom: 84px; transition: bottom var(--pmr-t-panel) var(--pmr-ease); }
+/* The toast slides up into place (above any reply bubbles) rather than appearing on top of them. */
+.toast { animation: toast-in var(--pmr-t-panel) var(--pmr-ease); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .toast-region { transition: none; } .toast { animation: fade-in var(--pmr-t-panel) var(--pmr-ease); } }
 
 /* ======================================================================
    Phase 2: build and recommendation

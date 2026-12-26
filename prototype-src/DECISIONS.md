@@ -314,3 +314,7 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 - `.avatar` (28px, PR reviewers): initials wrapped in `.avatar__initials`, nudged −0.25px on both axes. Chromium (0.375, 0.5) → (0.125, 0.25); WebKit (0.25, 0) → (0, −0.25). `.avatar--small` already measured within tolerance (−0.125, 0.25) and is unchanged.
 - PR card: `.pr-status__success` gets `margin-bottom: 18px` (was flush against Merge, 0px). The spec asked for 28px; Clara: that read larger than the card's 18px bottom padding, so the gap now matches it. Check rows still 21px apart; locked Merge to help text still 8px.
 - The + beside You: its codicon ink sat 0.5px left of centre (both engines) and 0.5px low in Chrome (`padding-top: 1px`). Padding removed and the icon nudged `translate(0.5px, 0.5px)`; now 0 / 0 in Chrome and Safari. This drops the "plus sits 0.5-1px low" optical rule for this button (Clara: it read as off-centre).
+
+## Prototype: reply bubbles and toasts no longer overlap (2026-12-26)
+- Reply bubbles (e.g. the Builder agent's "Building createPlan…") fade after 8 s instead of 12 s (Clara: lasted too long).
+- The toast and the reply bubbles were both anchored 84px above the composer, so the issue toast ("Reviewer agent found 2 issues…") landed on top of a bubble still on screen. The toast now stacks 8px above any bubbles and slides up into place; when the bubbles fade it slides back down to its usual spot. Reduced motion: fade only.

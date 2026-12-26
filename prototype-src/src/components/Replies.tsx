@@ -1,16 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy, t } from '../lib/copy';
 import { useScenario, type Reply } from '../lib/store';
 import { Orb } from './Orb';
 
-const FADE_MS = 12000;
+// Clara: 12 s felt too long, and a toast arriving meanwhile had nowhere to go.
+const FADE_MS = 8000;
 
-/** Message bubbles above the composer: max 3, newest last, fade after 12 s unless hovered. */
-export function Replies({ raised }: { raised: boolean }) {
+/** Message bubbles above the composer: max 3, newest last, fade after 8 s unless hovered.
+ *  Reports its height so a toast can stack above the bubbles instead of covering them. */
+export function Replies({ raised, onHeight }: { raised: boolean; onHeight?: (h: number) => void }) {
   const replies = useScenario((s) => s.replies);
   const [hovered, setHovered] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !onHeight) return;
+    const ro = new ResizeObserver(() => onHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [onHeight]);
   return (
-    <div className={`replies${raised ? ' is-raised' : ''}`} aria-live="polite" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+    <div ref={ref} className={`replies${raised ? ' is-raised' : ''}`} aria-live="polite" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
       {replies.map((r) => <Bubble key={r.id} reply={r} paused={hovered} />)}
     </div>
   );
