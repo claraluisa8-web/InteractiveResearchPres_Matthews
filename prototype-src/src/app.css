@@ -1542,7 +1542,7 @@ textarea.input::placeholder { color: var(--pmr-text-2); opacity: 1; }
 .pr-panel__reviewers + .field__help { margin: 0; }
 
 /* PR status: success replaces the Merge button. */
-.pr-status__success { display: flex; align-items: center; gap: 8px; margin: 0 0 28px; padding: 10px 12px; border-radius: var(--pmr-r-button); background: rgba(62, 230, 168, 0.1); font-size: 13px; font-weight: 600; line-height: 17px; color: var(--pmr-text); }
+.pr-status__success { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 10px 12px; border-radius: var(--pmr-r-button); background: rgba(62, 230, 168, 0.1); font-size: 13px; font-weight: 600; line-height: 17px; color: var(--pmr-text); }
 .pr-status__success .codicon { color: var(--pmr-cleared); }
 
 /* Recap: resolved review conversations. */
