@@ -178,7 +178,7 @@ export function Constellation({ scale, onLineHover }: ConstellationProps) {
                 onBlur={() => onLineHover(null)}
                 onClick={() => openSections()}
               >
-                {line.count}
+                <span className="issue-badge__count">{line.count}</span>
               </button>
             );
           })}

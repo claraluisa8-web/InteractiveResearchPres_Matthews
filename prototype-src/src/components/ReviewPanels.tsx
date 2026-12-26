@@ -181,7 +181,7 @@ function ReviewerField({ reviewers }: { reviewers: Collaborator[] }) {
         <ul className="pr-panel__reviewers" aria-labelledby="pr-reviewers">
           {reviewers.map((m) => (
             <li key={m.id} className={`pr-panel__reviewer${m.status === 'suggested' ? ' is-suggested' : ''}`}>
-              <span className={`avatar avatar--tone-${mateTone(m.id, collaborators) ?? 1}`}>{initials(m.name)}</span>
+              <span className={`avatar avatar--tone-${mateTone(m.id, collaborators) ?? 1}`}><span className="avatar__initials">{initials(m.name)}</span></span>
               <span className="pr-panel__reviewer-text">
                 <Truncate text={m.name} className="pr-panel__reviewer-name" />
                 <span className="field__help pr-panel__email">{m.status === 'suggested' ? `${t(pr.suggested)}  ·  ${pr.reviewerHint}` : m.email}</span>

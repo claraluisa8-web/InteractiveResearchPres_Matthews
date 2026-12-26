@@ -303,3 +303,13 @@ The rest:
 ## Prototype: fresh start from the tree, Add a reviewer button (2026-11-22)
 - Opening the prototype from the tree always starts it from the beginning. The prototype saves its progress in localStorage, which the tree site shares, so the embed resumed wherever the prototype was last left (a team already set up). The tree now loads it with `?embed=1&reset`, the prototype's own reset option (it clears the saved `pmr:` state, then drops the parameter). "Open full screen" also opens with `?reset` (Clara: every link from the tree is a Start over result, with no saved progress or teammates). Opening the prototype's own URL directly still keeps progress.
 - The build card's "Add a reviewer" button: its plus icon sat off the text's line because the button wasn't a flex row. It's now `inline-flex` with centered items, like the other icon buttons.
+
+## Prototype: badge glyph centring and PR card spacing (2026-12-26)
+Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape centre, 1× px; crops in `qa/`). Text baselines snap to whole pixels, so half-pixel offsets are fixed with a `transform` on the glyph.
+- Team rail "!": `line-height: 18px`, padding 0 (was `line-height: 1` + `padding-top: 1px`). WebKit −1.375 → 0; Chromium 0 → 0.
+- Sections count: `line-height: 16px`, no padding, number wrapped in `.status-icon__count` nudged 0.5px down. +0.5 → 0 in both.
+- `.issue-badge` (constellation count): `line-height: 26px`, padding 0 (was `0 0 1px`), count wrapped in `.issue-badge__count` nudged 0.5px down. −0.625 → −0.125 in both.
+- `.issue-pill`: padding `4px 9px 3px` (was `3px 9px 4px`). −0.875 → +0.125 in both. **Departs from the tokens.json optical rule "pills get 1-2px extra bottom padding"**: with Red Hat Text that rule put the ink 0.9px high. The badge spec asked for ink centring; revert this line if the optical rule should win.
+- `.status-pill`: padding `0 17px 0 19px` (was `1px 17px 0 19px`). Chromium +0.75 → −0.25, WebKit +0.25 → −0.25. Same caveat as the issue pill.
+- `.avatar` (28px, PR reviewers): initials wrapped in `.avatar__initials`, nudged −0.25px on both axes. Chromium (0.375, 0.5) → (0.125, 0.25); WebKit (0.25, 0) → (0, −0.25). `.avatar--small` already measured within tolerance (−0.125, 0.25) and is unchanged.
+- PR card: `.pr-status__success` gets `margin-bottom: 28px` (was flush against Merge, 0px). Check rows still 21px apart; locked Merge to help text still 8px.

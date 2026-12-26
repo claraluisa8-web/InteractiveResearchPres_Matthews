@@ -267,7 +267,7 @@ button { cursor: pointer; }
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 1px 17px 0 19px;
+  padding: 0 17px 0 19px;
   border-radius: var(--pmr-r-pill);
   font-size: 13px;
   font-weight: 500;
@@ -959,7 +959,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
   height: 32px;
   display: grid;
   place-items: center;
-  padding: 0 0 1px;
+  padding: 0;
   border: 3px solid var(--pmr-canvas);
   border-radius: 50%;
   background: var(--pmr-issue-badge);
@@ -967,9 +967,12 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
   color: #fff;
   font-size: 13px;
   font-weight: 600;
+  line-height: 26px;
   z-index: 3;
   transition: opacity var(--pmr-t-hover) var(--pmr-ease);
 }
+/* Half-pixel nudge centres the count's ink (measured). */
+.issue-badge__count { transform: translateY(0.5px); }
 .issue-badge:hover { animation: badge-pulse 600ms var(--pmr-ease) 1; }
 .issue-badge:focus-visible { outline: 2px solid var(--pmr-lavender); outline-offset: 3px; }
 .issue-badge.is-dim { opacity: 0.3; }
@@ -1001,8 +1004,8 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  line-height: 1;
-  padding-top: 1px;
+  line-height: 18px; /* ink-centred: measured, see DECISIONS */
+  padding: 0;
 }
 
 .legend__sample--issue { width: 40px; height: 3px; margin-right: 0; border-radius: 2px; background: var(--pmr-issue); box-shadow: 0 0 6px rgba(255, 77, 94, 0.6); }
@@ -1059,7 +1062,9 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .row-chevron { color: var(--pmr-text-2); margin-top: 1px; }
 
 .status-icon { display: grid; place-items: center; flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; }
-.status-icon--issue { background: var(--pmr-issue-badge); color: #fff; font-size: 10px; font-weight: 700; padding-top: 1px; }
+.status-icon--issue { background: var(--pmr-issue-badge); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; }
+/* The baseline snaps to whole px; this half-pixel nudge centres the number's ink (measured). */
+.status-icon__count { transform: translateY(0.5px); }
 .status-icon--verified { background: var(--pmr-cleared); color: var(--pmr-text-on-accent); }
 .status-icon--verified .codicon { margin-top: 1px; }
 .status-icon--open { width: 14px; height: 14px; margin: 2px 1px 0; border: 1.5px solid var(--pmr-text-2); }
@@ -1071,7 +1076,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .author-dot--tester { background: var(--pmr-tester); }
 .author-dot--you { background: var(--pmr-text); }
 
-.issue-pill { flex: none; padding: 3px 9px 4px; border-radius: 11px; background: var(--pmr-issue-pill); border: 1px solid var(--pmr-issue-pill-stroke); font-size: 11px; line-height: 13px; color: var(--pmr-issue-text); }
+.issue-pill { flex: none; padding: 4px 9px 3px; border-radius: 11px; background: var(--pmr-issue-pill); border: 1px solid var(--pmr-issue-pill-stroke); font-size: 11px; line-height: 13px; color: var(--pmr-issue-text); }
 .verified-tag { flex: none; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--pmr-cleared); }
 
 .subsections { list-style: none; margin: 2px 6px 0 28px; padding: 0; }
@@ -1342,6 +1347,8 @@ textarea.input::placeholder { color: var(--pmr-text-2); opacity: 1; }
   font-weight: 600;
 }
 .avatar--small { width: 22px; height: 22px; font-size: 8px; }
+/* Nudge centres the initials' ink in the 28px avatar (measured). */
+.avatar__initials { transform: translate(-0.25px, -0.25px); }
 
 .pr-status { position: absolute; right: 16px; top: 72px; width: 258px; padding: 16px 16px 18px; z-index: 18; animation: fade-in var(--pmr-t-panel) var(--pmr-ease); }
 .pr-status .right-panel__title { font-size: 18px; }
@@ -1535,7 +1542,7 @@ textarea.input::placeholder { color: var(--pmr-text-2); opacity: 1; }
 .pr-panel__reviewers + .field__help { margin: 0; }
 
 /* PR status: success replaces the Merge button. */
-.pr-status__success { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--pmr-r-button); background: rgba(62, 230, 168, 0.1); font-size: 13px; font-weight: 600; line-height: 17px; color: var(--pmr-text); }
+.pr-status__success { display: flex; align-items: center; gap: 8px; margin: 0 0 28px; padding: 10px 12px; border-radius: var(--pmr-r-button); background: rgba(62, 230, 168, 0.1); font-size: 13px; font-weight: 600; line-height: 17px; color: var(--pmr-text); }
 .pr-status__success .codicon { color: var(--pmr-cleared); }
 
 /* Recap: resolved review conversations. */

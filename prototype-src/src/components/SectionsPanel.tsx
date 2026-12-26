@@ -233,7 +233,7 @@ export function SectionsPanel() {
 }
 
 function StatusIcon({ status, count }: { status: SectionState['status']; count: number }) {
-  if (count > 0) return <span className="status-icon status-icon--issue" aria-hidden="true">{count}</span>;
+  if (count > 0) return <span className="status-icon status-icon--issue" aria-hidden="true"><span className="status-icon__count">{count}</span></span>;
   if (status === 'verified') return <span className="status-icon status-icon--verified" aria-hidden="true"><Icon name="check" size={12} /></span>;
   return <span className="status-icon status-icon--open" aria-hidden="true" />;
 }
