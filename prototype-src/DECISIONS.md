@@ -337,5 +337,5 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 - Not handled: the sample contract tests still check for the 409 and the Location header after a spec change.
 - Not in the Figma frames.
 
-## Prototype: "Start your team" card hugs its text (2026-12-28)
-- 294px wide → 188px, with the text in two even lines. The old width left the second line as two words and nearly matched the 283px spec card without lining up with it.
+## Prototype: "Start your team" card sized to its text (2026-12-28)
+- 294px wide → 204px, with the text in two even lines and padding of 20px top, 24px elsewhere (188px with the old padding was too tight). Moved up 10px so the dotted line still meets it. The old width left the second line as two words and nearly matched the 283px spec card without lining up with it.

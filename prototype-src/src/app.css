@@ -531,9 +531,9 @@ button { cursor: pointer; }
 .coach {
   position: absolute;
   left: 820px;
-  top: 300px;
-  width: 188px; /* hugs the text: two even lines */
-  padding: 16px 20px 20px 16px;
+  top: 290px;
+  width: 204px; /* two even lines with room around them */
+  padding: 20px 24px 24px;
   border-radius: var(--pmr-r-card);
   animation: fade-in var(--pmr-t-panel) var(--pmr-ease);
 }
