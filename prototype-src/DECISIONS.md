@@ -339,3 +339,7 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 
 ## Prototype: "Start your team" card sized to its text (2026-12-28)
 - 294px wide → 204px, with the text in two even lines and padding of 20px top, 24px elsewhere (188px with the old padding was too tight). Moved up 10px so the dotted line still meets it. The old width left the second line as two words and nearly matched the 283px spec card without lining up with it.
+
+## Prototype: the key only explains the red line (2026-12-28)
+- Removed "Lavender ring = worth a look, not urgent" (tester suggestion, human review) and "Dashed line = waiting on a teammate's review". The suggestion card, the status pill and the pull request card already say it, and "not urgent" was misleading while a review holds up the merge.
+- The ring and dashed line themselves stay. Departs from the Figma frames and `handoff/docs/screens.md`; the unused strings stay in `scenario.json`.

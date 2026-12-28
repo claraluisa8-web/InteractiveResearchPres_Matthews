@@ -80,7 +80,6 @@ export function App() {
   const allClearOpen = useScenario((s) => s.allClearOpen);
   const setRightPanel = useScenario((s) => s.setRightPanel);
   const setCommentOpen = useScenario((s) => s.setCommentOpen);
-  const collaboratorsAll = collaborators;
   useIdleHints();
   useFocusRescue();
   useFlow();
@@ -216,8 +215,6 @@ export function App() {
   });
   const repliesRaised = pill.target === 'ready' && readyVisible;
   const issueLineVisible = milestones.issueRaised && countOpen(issues) > 0;
-  const tr = copy.teammateReview;
-  const reviewPending = milestones.prCreated && !milestones.teammateApproved && collaboratorsAll.some((c) => c.review === 'pending');
   // Clicking the pill goes to the thing it describes.
   const onPill = (() => {
     switch (pill.target) {
@@ -286,13 +283,7 @@ export function App() {
         {/* A toast never covers a reply bubble: it sits above the stack (8px gap) and slides up into place. */}
         <Toast toast={toast} onAction={clearToast} bottom={repliesHeight > 0 ? (repliesRaised ? 126 : 84) + repliesHeight + 8 : undefined} />
         <Composer onToast={showToast} />
-        <Legend
-          items={[
-            ...(suggestion ? [{ kind: 'ring' as const, text: copy.recommendation.legend }] : []),
-            ...(issueLineVisible ? [{ kind: 'issue' as const, text: copy.issueLine.legend }] : []),
-            ...(reviewPending ? [{ kind: 'ring' as const, text: tr.legends[0] }, { kind: 'dashed' as const, text: tr.legends[1] }] : []),
-          ]}
-        />
+        {issueLineVisible && <Legend />}
         <StatusPill text={pill.text} tone={pill.tone} onClick={onPill} />
         {editor && <SectionEditor onToast={showToast} />}
         {specOpen && <SpecViewer />}

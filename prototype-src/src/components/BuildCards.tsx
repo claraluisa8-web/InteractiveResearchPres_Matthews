@@ -198,19 +198,11 @@ export function RecommendationCard() {
   );
 }
 
-/** Bottom-left legend, shown only once its encoding is on screen. */
-export function Legend({ items }: { items: { kind: 'ring' | 'issue' | 'dashed'; text: string }[] }) {
-  // The suggestion and the review can both explain the lavender ring; say it once.
-  const unique = items.filter((i, n) => items.findIndex((x) => x.text === i.text) === n);
-  if (unique.length === 0) return null;
+/** Bottom-left key for the red line, shown while an issue is on screen. The suggestion and review steps explain themselves. */
+export function Legend() {
   return (
     <ul className="legend" aria-label={t(copy.recommendation.legendLabel)}>
-      {unique.map((i) => (
-        <li key={i.text}>
-          <span className={`legend__sample legend__sample--${i.kind}`} aria-hidden="true" />
-          {i.text}
-        </li>
-      ))}
+      <li><span className="legend__sample legend__sample--issue" aria-hidden="true" />{copy.issueLine.legend}</li>
     </ul>
   );
 }

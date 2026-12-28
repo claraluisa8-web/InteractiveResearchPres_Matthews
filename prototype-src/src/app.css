@@ -960,7 +960,6 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .legend { position: absolute; left: 24px; bottom: 40px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 16px; z-index: 10; animation: fade-in var(--pmr-t-panel) var(--pmr-ease); }
 .legend li { display: flex; align-items: center; gap: 12px; }
 .legend__sample { flex: none; }
-.legend__sample--ring { width: 14px; height: 14px; margin: 0 25px 0 13px; border-radius: 50%; border: 2px solid var(--pmr-lavender); }
 
 .popover__confirm { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pmr-divider); }
 .popover__meta--wrap { white-space: normal; margin-top: 4px; }
@@ -1313,7 +1312,6 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 }
 .rail__marker--check { display: grid; place-items: center; width: 18px; height: 18px; margin-right: 1px; border-radius: 50%; background: var(--pmr-cleared); color: var(--pmr-text-on-accent); }
 .rail__marker--check .codicon { margin-top: 1px; }
-.legend__sample--dashed { width: 40px; height: 0; border-top: 2px dashed rgba(242, 245, 250, 0.6); }
 
 /* Right-hand panels (frames 08, 09: 1040,72 ×384; 11: 1000,72 ×424) */
 .right-panel {
