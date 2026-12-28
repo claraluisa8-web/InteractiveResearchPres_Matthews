@@ -203,7 +203,7 @@ export function App() {
   };
 
   const sc = copy.chrome.startOverConfirm;
-  const suggestion = recommendation === 'shown' || recommendation === 'dismissed';
+  const suggestion = recommendation === 'shown';
   const tops = topSections(collaborators);
   const editorIssue = editor && sectionById(editor.section).issue && issueOpen(issues[sectionById(editor.section).issue!])
     ? { n: ISSUE_SECTION_IDS.indexOf(editor.section) + 1, total: ISSUE_SECTION_IDS.length }
@@ -249,7 +249,7 @@ export function App() {
         <Constellation scale={scale} onLineHover={onLineHover} />
         <TeamRail showFit={!isIdentity(view)} onFit={fitTeam} />
         {/* Builder and reviewer update cards stack top right, 12px apart (Clara: the reviewer's sat far below). */}
-        <div className="card-stack">
+        <div className="card-stack" aria-live="polite">
           <BuildCard />
           <ReviewerCard />
         </div>

@@ -114,7 +114,7 @@ export interface FlowInfo {
 /** The next step can be more specific than the context (a reviewer already checking, a pending suggestion). */
 function stepKey(cs: Collaborator[], ctx: Context, flow: FlowInfo): string {
   if (ctx !== 'build') return ctx;
-  if (flow.recommendation === 'shown' || flow.recommendation === 'dismissed') return 'recommendation';
+  if (flow.recommendation === 'shown') return 'recommendation';
   return firstOf(cs, 'reviewer') ? 'buildReviewing' : 'build';
 }
 

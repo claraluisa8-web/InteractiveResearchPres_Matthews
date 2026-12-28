@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { copy, t } from '../lib/copy';
-import { startReplyFor } from '../lib/flow';
 import { countOpen } from '../lib/geometry';
 import { contextFor, match } from '../lib/intents';
 import { topSections } from '../lib/sections';
@@ -120,6 +119,9 @@ export function Composer({ onToast }: { onToast: (message: string) => void }) {
     // M2: while the builder is ready, any message to it or the team is the go.
     const startsBuild = ctx === 'ready' && toBuilderOrTeam && !(m.intent && KEEP_OWN_REPLY.has(m.intent));
 
+    // The builder's update card (top right, with the reviewer's) is the answer, so no bubble here (Clara).
+    if (startsBuild) { state.startBuild(); return; }
+
     // Speaker: the addressed agent, else the most relevant one for the intent, else IBM Bob.
     // A reply that names its own speaker ("Builder is working…") reads wrong in that agent's voice,
     // so IBM Bob, the platform they all run on, says it instead.
@@ -127,20 +129,18 @@ export function Composer({ onToast }: { onToast: (message: string) => void }) {
     // Replies written as "{reviewer}: …" come from that agent, without the prefix.
     const prefixed = active(state.collaborators).find((c) => m.reply.startsWith(`${c.name}: `));
     if (prefixed) m.reply = m.reply.slice(prefixed.name.length + 2);
-    const candidate = startsBuild ? first : prefixed ?? targetAgent ?? roleAgent;
-    const speaker = startsBuild || prefixed || !candidate || !m.reply.includes(candidate.name) ? candidate : undefined;
-    if (startsBuild) state.startBuild();
+    const candidate = prefixed ?? targetAgent ?? roleAgent;
+    const speaker = prefixed || !candidate || !m.reply.includes(candidate.name) ? candidate : undefined;
     const id = state.pushReply({
       speaker: speaker?.name ?? t(copy.constellation.bobName),
       role: speaker?.role ?? 'bob',
-      text: startsBuild ? startReplyFor(input) : m.reply,
+      text: m.reply,
       thinking: true,
     });
     timers.current.push(
       window.setTimeout(() => {
         const s = useScenario.getState();
         s.updateReply(id, { thinking: false });
-        if (startsBuild) return;
         // In the editor, an agent's reply also becomes the latest line on its card.
         if (s.editor && (speaker?.role === 'builder' || speaker?.role === 'reviewer')) s.setCardNote(speaker.role, m.reply);
         // "just fix it": preview the reviewer's fix; applying still needs the user's click.

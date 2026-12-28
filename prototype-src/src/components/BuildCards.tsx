@@ -171,7 +171,7 @@ export function RecommendationCard() {
   const ref = useRef<HTMLElement>(null);
   // Enter adds the tester; Tab cycles Add tester, Adjust first, Not now.
   usePopupFocus(ref, '[data-rec-primary]', { trap: true });
-  // Esc is "Not now": the ring and the pill stay so the suggestion can be reopened.
+  // Esc is "Not now": the suggested tester, its line, the ring and the pill all go at once (Clara).
   useEscape(() => setRecommendation('dismissed', false));
   if (!reviewer) return null;
   const r = copy.recommendation;

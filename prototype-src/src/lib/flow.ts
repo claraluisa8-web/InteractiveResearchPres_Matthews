@@ -3,22 +3,13 @@ import { copy, t } from './copy';
 import { log } from './log';
 import { topSections } from './sections';
 import { firstOf, useScenario } from './store';
-import { TIMING, thinkingDelay } from './timing';
+import { TIMING } from './timing';
 
-/** Builder's reply to the go, echoing an operation the user named ("Starting with createPlan. "). */
-export function startReplyFor(input?: string) {
-  const op = input && copy.build.operations.find((o) => input.toLowerCase().includes(o.toLowerCase()));
-  return (op ? t(copy.build.startEcho, { operation: op }) : '') + t(copy.build.startReply);
-}
-
-/** M2 from the ready card or the chip: the build starts now, the builder answers after a beat. */
-export function giveTheGo(input?: string) {
+/** M2 from the ready card: the build starts now, and the builder's update card (top right) is its answer. */
+export function giveTheGo() {
   const s = useScenario.getState();
-  const builder = firstOf(s.collaborators, 'builder');
-  if (!builder || s.milestones.buildStarted) return;
+  if (!firstOf(s.collaborators, 'builder') || s.milestones.buildStarted) return;
   s.startBuild();
-  const id = s.pushReply({ speaker: builder.name, role: 'builder', text: startReplyFor(input), thinking: true });
-  window.setTimeout(() => useScenario.getState().updateReply(id, { thinking: false }), thinkingDelay());
 }
 
 /**
@@ -67,14 +58,14 @@ export function useFlow() {
     }
   }, [floatingSettled, setRecommendation]);
 
-  // P1/P5: the builder's update card has done its job once a reviewer is on the team (its "Next step"
-  // was to add one), so it closes. The status pill still reopens it.
-  const reviewerId = reviewer?.id;
+  // The builder's and reviewer's cards show together top right (Clara). The tester suggestion closes the
+  // builder's; with a tester already on the team there's no suggestion, so it closes on the same beat
+  // (an open update card would hold the issue back). The status pill still reopens it.
   useEffect(() => {
-    if (!reviewerId) return;
-    const s = useScenario.getState();
-    if (s.milestones.buildStarted && s.updateCardOpen) s.setUpdateCardOpen(false);
-  }, [reviewerId]);
+    if (recommendation !== 'skipped') return;
+    const id = window.setTimeout(() => useScenario.getState().setUpdateCardOpen(false), TIMING.recommendationDelay);
+    return () => window.clearTimeout(id);
+  }, [recommendation]);
 
   // A tester arriving any way (Add tester, Adjust first, the + menu) settles the suggestion.
   // A removed reviewer takes its pending suggestion with it.
@@ -111,7 +102,7 @@ export function scheduleRecheck(ids: number[], section?: string) {
 
 /** Any panel, menu or floating card on screen (the M4 issue waits for none). */
 export function anythingOpen(s: ReturnType<typeof useScenario.getState>) {
-  const suggestion = s.recommendation === 'shown' || s.recommendation === 'dismissed';
+  const suggestion = s.recommendation === 'shown';
   return !!(s.addMenu || s.configure || s.popover || (suggestion && s.recCardOpen) || s.floatingFile || s.sectionsLine
     || s.editor || s.rightPanel || s.specOpen || s.commentOpen || (s.milestones.buildStarted && s.updateCardOpen));
 }

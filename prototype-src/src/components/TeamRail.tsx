@@ -14,7 +14,7 @@ import { RailFooter, SaveTeamButton } from './SessionHistory';
 export function TeamRail({ showFit, onFit }: { showFit: boolean; onFit: () => void }) {
   const collaborators = useScenario((s) => s.collaborators);
   const recommendation = useScenario((s) => s.recommendation);
-  const suggestion = recommendation === 'shown' || recommendation === 'dismissed';
+  const suggestion = recommendation === 'shown';
   const issueRaised = useScenario((s) => s.milestones.issueRaised);
   const issues = useScenario((s) => s.issues);
   const reviewer = firstOf(collaborators, 'reviewer');

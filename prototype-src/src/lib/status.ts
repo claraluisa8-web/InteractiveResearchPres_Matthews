@@ -51,7 +51,7 @@ export function statusPill(all: Collaborator[], m: Milestones, rec: Recommendati
     if (m.allSectionsVerified) return { text: copy.allClear.statusPill, tone: 'neutral', target: 'receipt' };
     return { text: t(copy.sectionsPanel.progress, { verified: counts.verified, total: counts.total }), tone: 'neutral', target: 'sections' };
   }
-  if (rec === 'shown' || rec === 'dismissed') return { text: copy.recommendation.statusPill, tone: 'lavender', target: 'suggestion' };
+  if (rec === 'shown') return { text: copy.recommendation.statusPill, tone: 'lavender', target: 'suggestion' };
   if (m.buildStarted && builder) return { text: copy.build.statusPill, tone: 'neutral', target: 'build' };
   if (builder) return { text: t(copy.build.statusPillReady, { builder: builder.name }), tone: 'neutral', target: 'ready' };
   if (active(all).length === 0) return { text: copy.emptyState.statusPill, tone: 'neutral', target: 'add' };

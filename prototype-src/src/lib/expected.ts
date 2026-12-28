@@ -49,7 +49,7 @@ export function expectedStep(s: State): Expected {
   if (m.issueRaised) return { key: 'issue', selector: countOpen(s.issues) ? ISSUE_WAYS_IN : '.status-pill.is-button' };
   if (s.configure) return { key: `draft:${s.configure.id}`, selector: '.configure__primary' };
   if (s.addMenu) return { key: 'addMenu', selector: '.add-menu [role="menuitem"]' };
-  if (s.recommendation === 'shown' || s.recommendation === 'dismissed') {
+  if (s.recommendation === 'shown') {
     return { key: 'recommendation', selector: s.recCardOpen ? '[data-rec-primary]' : '.status-pill.is-button' };
   }
   if (m.buildStarted) return reviewer ? { key: 'building', selector: null } : { key: 'buildNoReviewer', selector: s.updateCardOpen ? '[data-add-reviewer-next]' : '[data-plus]' };

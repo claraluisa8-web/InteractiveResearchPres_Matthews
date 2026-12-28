@@ -328,7 +328,7 @@ function CollaboratorNode({ n, linked, dim }: { n: Node; linked: boolean; dim: b
   const draft = c.status === 'draft' || c.status === 'suggested';
   const sub = subtitleFor(c, collaborators);
   // Lavender non-urgent ring on the reviewer while its suggestion is open; clicking it reopens the card.
-  const suggesting = (recommendation === 'shown' || recommendation === 'dismissed') && firstOf(collaborators, 'reviewer')?.id === c.id;
+  const suggesting = recommendation === 'shown' && firstOf(collaborators, 'reviewer')?.id === c.id;
   // The builder wears a ring while its file is open in the floating editor (frame 04).
   const sourceOpen = !!floatingFile && firstOf(collaborators, 'builder')?.id === c.id;
   const allClear = useScenario((s) => s.milestones.allSectionsVerified);

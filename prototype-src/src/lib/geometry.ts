@@ -23,7 +23,7 @@ export interface FlowState {
   sectionsOpen?: boolean;
   /** M7 onward: lines settle to mint and the team sits 140px left of the right-hand panels (frames 08–11). */
   allClear?: boolean;
-  /** Recommendation shown or dismissed but not yet acted on. */
+  /** Recommendation shown and not yet answered; "Not now" clears the ghost at once. */
   suggestion: boolean;
 }
 
@@ -137,7 +137,7 @@ export function useGeometry(): Geometry {
   const allClear = useScenario((s) => s.milestones.allSectionsVerified);
   const stageWidth = useScenario((s) => s.stageWidth);
   const railHeight = useScenario((s) => s.railHeight);
-  const suggestion = recommendation === 'shown' || recommendation === 'dismissed';
+  const suggestion = recommendation === 'shown';
   const openIssues = issueRaised ? countOpen(issues) : 0;
   return useMemo(
     () => computeGeometry(collaborators, configureId, { buildStarted, suggestion, openIssues, sectionsOpen, allClear }, stageWidth, railHeight),
