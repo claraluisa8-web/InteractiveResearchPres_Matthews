@@ -901,8 +901,8 @@
       "reasoning": {
         "new": true,
         "risk": "If a request times out and the app sends it again, the customer could end up with two recurring investments.",
-        "counter": "It relies on a gateway I can’t see. Nothing in the spec says the gateway checks the key.",
-        "changeMind": "A spec that says the gateway rejects reused keys."
+        "counter": "Nothing in the spec says the gateway checks the key, and I can’t see the gateway myself.",
+        "changeMind": "A spec that says the gateway rejects reused keys, or a check in the code."
       },
       "specChange": {
         "new": true,
@@ -942,8 +942,8 @@
       "reasoning": {
         "new": true,
         "risk": "A client that follows the Location header to open the new plan would have nowhere to go.",
-        "counter": "The id is in the body, but the spec promises the header too, so clients may already rely on it.",
-        "changeMind": "A spec that says the id in the body is enough."
+        "counter": "The spec promises the header as well as the id in the body, so clients may already rely on it.",
+        "changeMind": "A spec that says the id in the body is enough, or the header added to the response."
       },
       "specChange": {
         "new": true,
@@ -1261,15 +1261,15 @@
       "note": "IBM symposium feedback: the reviewer explains its disagreement in more detail. The short version stays visible; this opens the rest."
     },
     "whyRisk": {
-      "text": "What could go wrong",
+      "text": "Risk",
       "new": true
     },
     "whyCounter": {
-      "text": "Why {builder}’s reason isn’t enough",
+      "text": "What’s missing",
       "new": true
     },
     "whyChangeMind": {
-      "text": "What would change my mind",
+      "text": "What’s needed",
       "new": true
     },
     "specPropose": {

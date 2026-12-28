@@ -329,7 +329,7 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 - Clara: the suggested tester stayed on screen after being turned down, until the issue appeared. "Not now", Esc and "Adjust first" now clear its icon, dotted line, team rail row, the reviewer's ring and the "1 suggestion" pill at once. This replaces the earlier behavior where a dismissed suggestion could be reopened; a tester can still be added from the + menu.
 
 ## Prototype: reviewer reasoning and spec changes (2026-12-28, IBM symposium feedback)
-- **"Why?" on the reviewer's card** opens its fuller case: what could go wrong, why the builder's reason isn't enough, what would change its mind (`issues[].reasoning`). Closed by default so the card stays short.
+- **"Why?" on the reviewer's card** opens its fuller case: "Risk", "What's missing" and "What's needed" (`issues[].reasoning`). Plain labels, so the agents don't read as arguing. Closed by default so the card stays short.
 - **"Propose a spec change"** is a third way to settle an issue, for when you side with the builder. The reviewer drafts the edit, shown as a before and after; only "Approve spec change" applies it. Focus starts on Cancel, so Enter alone never approves. The code stays as it is and you still verify the section.
 - An approved change takes the spec to v1.3.0 everywhere it's shown (spec tab, viewer, receipt, all-clear pop-up, PR text), adds "Spec change approved by you" to the receipt, and adds a "Spec change" check to the PR card.
 - The rule "Approved specs are read-only for every agent" is now "Agents can propose spec changes. Only you can approve them."
