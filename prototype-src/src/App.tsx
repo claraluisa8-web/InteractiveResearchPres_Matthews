@@ -281,7 +281,7 @@ export function App() {
         <Replies raised={repliesRaised} onHeight={setRepliesHeight} />
         {/* A toast never covers a reply bubble: it sits above the stack (8px gap) and slides up into place. */}
         <Toast toast={toast} onAction={clearToast} bottom={repliesHeight > 0 ? (repliesRaised ? 126 : 84) + repliesHeight + 8 : undefined} />
-        <Composer onToast={showToast} />
+        <Composer />
         <StatusPill text={pill.text} tone={pill.tone} onClick={onPill} />
         {editor && <SectionEditor onToast={showToast} />}
         {specOpen && <SpecViewer />}

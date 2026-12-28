@@ -21,10 +21,12 @@ export function TitleBar({ activeTab, onTab, onStartOver, onAbout, onExport, onE
   const buttonRef = useRef<HTMLButtonElement>(null);
   const items = [
     { id: 'start-over', label: t(copy.chrome.overflowMenu.startOver), run: onStartOver },
-    ...(LOGGING ? [{ id: 'export', label: t(copy.chrome.overflowMenu.exportLog), run: onExport }] : []),
-    // P1/P5: every pmr:session:* in this browser, for the researcher's own machine.
-    { id: 'export-all', label: t(copy.chrome.overflowMenu.exportAll), run: onExportAll },
-    { id: 'about', label: t(copy.chrome.overflowMenu.about), run: onAbout },
+    // Research tools, only with ?test in the address, so the public site looks like the product.
+    ...(LOGGING ? [
+      { id: 'export', label: t(copy.chrome.overflowMenu.exportLog), run: onExport },
+      { id: 'export-all', label: t(copy.chrome.overflowMenu.exportAll), run: onExportAll },
+      { id: 'about', label: t(copy.chrome.overflowMenu.about), run: onAbout },
+    ] : []),
   ];
 
   useEffect(() => {

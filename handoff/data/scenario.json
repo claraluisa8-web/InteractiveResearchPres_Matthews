@@ -166,7 +166,7 @@
     },
     "overflowMenu": {
       "startOver": {
-        "text": "Start over",
+        "text": "Start a new session",
         "new": true
       },
       "exportLog": {
@@ -211,15 +211,15 @@
     },
     "startOverConfirm": {
       "title": {
-        "text": "Start over?",
+        "text": "Start a new session?",
         "new": true
       },
       "body": {
-        "text": "This clears your constellation and everything you changed, and returns to the empty start.",
+        "text": "This clears your constellation and everything you’ve changed.",
         "new": true
       },
       "confirm": {
-        "text": "Start over",
+        "text": "Start a new session",
         "new": true
       },
       "cancel": {

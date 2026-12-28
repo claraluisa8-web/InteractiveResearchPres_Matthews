@@ -22,7 +22,7 @@ function PaperclipIcon() {
   );
 }
 
-export function Composer({ onToast }: { onToast: (message: string) => void }) {
+export function Composer() {
   const [text, setText] = useState('');
   // Who the composer addresses lives in the store, so Reply and the teammate popover can set it.
   const target = useScenario((s) => s.composerTarget);
@@ -237,17 +237,6 @@ export function Composer({ onToast }: { onToast: (message: string) => void }) {
                     {f === 'verification-receipt.md' ? t(copy.teammateReview.attachReceipt) : <span className="is-mono">{f}</span>}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="menu__row"
-                  onClick={() => {
-                    setAttachOpen(false);
-                    onToast(t(copy.chrome.notInPrototypeToast));
-                  }}
-                >
-                  {t(copy.teammateReview.attachComputer)}
-                </button>
               </div>
             )}
           </div>

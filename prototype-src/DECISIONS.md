@@ -343,3 +343,9 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 ## Prototype: no key on the map (2026-12-28)
 - Removed the bottom-left key entirely (red line, lavender ring, dashed line). The prototype should look like the real product, and the status pill, toasts and cards already say what each state means.
 - The red line, ring and dashed line themselves stay. Departs from the Figma frames and `handoff/docs/screens.md`; the unused strings stay in `scenario.json`.
+
+## Prototype: nothing on screen says "prototype" (2026-12-28)
+- "Export all sessions" and "About this prototype" now show only with `?test` in the address, like "Export session log". Saved sessions aren't touched. The About text (scripted replies, class project) is therefore no longer on the public site.
+- "Start over" in the menu is "Start a new session", matching the button after a merge, and its dialog no longer mentions "the empty start".
+- Chat replies no longer say "in this prototype" or "run it again".
+- Attaching to a reply no longer offers "from your computer", which only said "Not part of this prototype". Project files and the receipt still attach.

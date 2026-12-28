@@ -55,7 +55,7 @@
         "issue": "There’s a red line between {builder} and {reviewer}. Click it to see the sections they disagree on.",
         "editor": "Click into the code to edit it, then Save. When both agents agree, Verify section unlocks.",
         "review": "Your teammates are reviewing the pull request. Reply to each comment; Merge unlocks once everyone approves.",
-        "done": "Everything is merged. Start over from the menu if you want to run it again.",
+        "done": "Everything is merged. To start something new, choose Start a new session from the menu.",
         "ready": "{builder} is ready. Tell it what to build, or click Start from the spec. The approved spec already defines the API.",
         "buildReviewing": "{builder} is working from recurring-investments.yaml and {reviewer} is checking it against the spec. Open {builder} to see its code.",
         "recommendation": "{reviewer} spotted a gap in test coverage. Add a tester from the suggestion, or choose Not now.",
@@ -426,7 +426,7 @@
     "replies": [
       "I didn’t quite follow that. {nextStepHint}",
       "Not sure I can help with that one here. {nextStepHint}",
-      "That’s outside what I can do in this prototype. {nextStepHint}"
+      "That’s outside what I can do here. {nextStepHint}"
     ],
     "nextStepHints": {
       "empty": "Try adding a builder with the + next to your dot.",
@@ -434,7 +434,7 @@
       "issue": "Try clicking the red line between {builder} and {reviewer}.",
       "editor": "Try editing the flagged lines, then Save.",
       "review": "Try replying to {teammate}’s comment.",
-      "done": "You’re all done. Start over from the menu to run it again.",
+      "done": "You’re all done. To start something new, choose Start a new session from the menu.",
       "ready": "Tell {builder} what to build, or click Start from the spec.",
       "allClear": "Open the pull request from the receipt."
     }
