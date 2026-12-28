@@ -336,3 +336,6 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 - Editor's left column: the cards scroll between the progress bar and Verify, which stay in view; gaps went from 14px to 10px so both choices fit without scrolling.
 - Not handled: the sample contract tests still check for the 409 and the Location header after a spec change.
 - Not in the Figma frames.
+
+## Prototype: "Start your team" card hugs its text (2026-12-28)
+- 294px wide → 188px, with the text in two even lines. The old width left the second line as two words and nearly matched the 283px spec card without lining up with it.

@@ -532,13 +532,13 @@ button { cursor: pointer; }
   position: absolute;
   left: 820px;
   top: 300px;
-  width: 294px;
+  width: 188px; /* hugs the text: two even lines */
   padding: 16px 20px 20px 16px;
   border-radius: var(--pmr-r-card);
   animation: fade-in var(--pmr-t-panel) var(--pmr-ease);
 }
 .coach__title { margin: 0 0 5px; font-size: 14px; font-weight: 600; line-height: 19px; }
-.coach__body { margin: 0; font-size: 12px; line-height: 18px; color: var(--pmr-text-2); }
+.coach__body { margin: 0; text-wrap: balance; font-size: 12px; line-height: 18px; color: var(--pmr-text-2); }
 
 /* ---------- Add menu ---------- */
 
