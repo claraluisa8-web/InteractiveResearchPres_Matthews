@@ -197,12 +197,3 @@ export function RecommendationCard() {
     </section>
   );
 }
-
-/** Bottom-left key for the red line, shown while an issue is on screen. The suggestion and review steps explain themselves. */
-export function Legend() {
-  return (
-    <ul className="legend" aria-label={t(copy.recommendation.legendLabel)}>
-      <li><span className="legend__sample legend__sample--issue" aria-hidden="true" />{copy.issueLine.legend}</li>
-    </ul>
-  );
-}

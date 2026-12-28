@@ -956,10 +956,6 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .rail__marker { margin-left: auto; flex: none; }
 .rail__marker--suggestion { width: 10px; height: 10px; border-radius: 50%; background: var(--pmr-lavender); margin-right: 5px; }
 
-/* Legend (bottom-left, frame 05) */
-.legend { position: absolute; left: 24px; bottom: 40px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 16px; z-index: 10; animation: fade-in var(--pmr-t-panel) var(--pmr-ease); }
-.legend li { display: flex; align-items: center; gap: 12px; }
-.legend__sample { flex: none; }
 
 .popover__confirm { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pmr-divider); }
 .popover__meta--wrap { white-space: normal; margin-top: 4px; }
@@ -1028,7 +1024,6 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
   padding: 0;
 }
 
-.legend__sample--issue { width: 40px; height: 3px; margin-right: 0; border-radius: 2px; background: var(--pmr-issue); box-shadow: 0 0 6px rgba(255, 77, 94, 0.6); }
 
 /* ---------- Sections panel (06b: 1008,52, 416×756) ---------- */
 
@@ -1477,7 +1472,7 @@ textarea.input::placeholder { color: var(--pmr-text-2); opacity: 1; }
 .file-tab:active { color: var(--pmr-text); }
 
 /* Decoration and window chrome keep the default cursor. */
-.titlebar__lights, .titlebar__title, .node__label, .canvas, .floor, .legend { cursor: default; }
+.titlebar__lights, .titlebar__title, .node__label, .canvas, .floor { cursor: default; }
 
 /* Save that confirms itself (feedback round 1). */
 .floating-editor__save, .code-panel__save { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: auto; min-width: 72px; padding: 0 14px 1px; }
