@@ -564,7 +564,7 @@ const data = {
             {
               name: "...demonstrate user-based vs. agent errors when output is unexpected or broken?",
               revised: "...show where an unexpected result came from: the spec, the context the user gave, or the agent?",
-              note: "In the prototype: a red line appears between the two agents that disagree, and each issue shows what the builder says, what the spec says and what the reviewer says, side by side, so the spec settles it."
+              note: "In the prototype: a red line appears between the two agents that disagree, and each issue shows what the builder says, what the spec says and what the reviewer says, side by side. The reviewer explains its reasoning, and if the spec is what's wrong, it can propose a change for the engineer to approve."
             },
             {
               name: "...expand the user's prompt/context testing in multiple agent models?",
@@ -676,6 +676,10 @@ const data = {
               note: "An engineer's setup is a constellation. A team's setups form a cluster, and the organization's service network is a galaxy. The metaphor stays selective, not playful."
             },
             {
+              name: "Agents propose, people approve",
+              note: "An agent can draft a change to the spec, but nothing changes until the engineer approves it. The approval is recorded on the receipt and shown on the pull request."
+            },
+            {
               name: "Enterprise calm",
               note: "Agents run on one approved model with strictness set by policy. No automatic camera moves, and red is reserved for issues."
             },
@@ -720,6 +724,10 @@ const data = {
         {
           name: "What changed",
           note: "Clear next steps on every card, the reviewer's fix moved where people look, a toast when an issue appears, a teammate suggested for the pull request, a labeled Save button, an explicit Merge button, and settings that match each agent's role."
+        },
+        {
+          name: "Symposium feedback",
+          note: "People from IBM suggested that the reviewer give more specific reasoning and be able to update the spec with the engineer's approval. Both are now in the prototype."
         },
         {
           name: "What I learned",
