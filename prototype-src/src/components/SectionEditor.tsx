@@ -5,7 +5,7 @@ import { useEscape } from '../lib/escape';
 import { scheduleRecheck } from '../lib/flow';
 import { log } from '../lib/log';
 import {
-  ISSUE_SECTION_IDS, applyFix, changedLines, diffLines, issueById, originalFile, safeRange, sectionById, specLines, topSections, type SectionRole,
+  ISSUE_SECTION_IDS, applyFix, changedLines, diffLines, issueById, originalFile, safeRange, sectionById, specChanges, specRows, specText, topSections, type SectionRole,
 } from '../lib/sections';
 import { firstOf, useScenario } from '../lib/store';
 import type { Collaborator, IssueState } from '../lib/types';
@@ -56,6 +56,7 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
   const verifyMany = useScenario((s) => s.verifyMany);
   const acceptFix = useScenario((s) => s.acceptFix);
   const rejectIssue = useScenario((s) => s.rejectIssue);
+  const approveSpecChange = useScenario((s) => s.approveSpecChange);
   const setCardNote = useScenario((s) => s.setCardNote);
   const ref = useRef<HTMLDivElement>(null);
   // After Save the button reads "Saved" with a check until the next edit (or another section).
@@ -70,7 +71,8 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
   const issueData = def.issue ? issueById(def.issue) : undefined;
   const open = issueOpen(issue);
   const verified = sections[def.id]?.status === 'verified';
-  const tab = editor.tab;
+  // The proposed spec change is a preview of the spec, so its tab shows as the open one (and Save is hidden).
+  const tab = editor.mode === 'spec' ? SPEC : editor.tab;
   // "Show line" from the teammate's comment opens the merged-ready code read-only.
   const isSpec = tab === SPEC;
   const locked = isSpec || !!editor.readOnly;
@@ -84,6 +86,7 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
   const canVerify = !verified && (!def.issue || !open || override);
   const original = useMemo(() => originalFile(tab, builder?.name ?? 'Builder'), [tab, builder?.name]);
   const fixCount = Object.values(issues).filter((i) => i.how === 'accepted').length;
+  const changes = specChanges(issues);
 
   // Esc closes the topmost layer: the diff or reject confirm first, then the editor.
   useEscape(() => (editor.mode !== 'edit' ? setEditorMode('edit') : close()));
@@ -103,6 +106,8 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
   }, [def.id]);
   useEffect(() => {
     if (editor.mode === 'reject') ref.current?.querySelector<HTMLElement>('[data-reject-cancel]')?.focus();
+    // Changing the contract is a bigger step than a fix, so Enter alone never approves it.
+    if (editor.mode === 'spec') ref.current?.querySelector<HTMLElement>('[data-diff-cancel]')?.focus();
     if (editor.mode === 'diff') ref.current?.querySelector<HTMLElement>('[data-diff-apply]')?.focus();
   }, [editor.mode]);
 
@@ -216,7 +221,7 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
   }, [isSpec, def.id, open, saved, original, names.builder, names.reviewer, verified, issue?.how]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const scrollLine = isSpec
-    ? (issueData?.specExcerpt.lines[0] ?? def.specLines?.[0] ?? 1)
+    ? specRows(changes).find((r) => r.orig >= (issueData?.specExcerpt.lines[0] ?? def.specLines?.[0] ?? 1))?.n ?? 1
     : def.files.length > 1 ? 1 : safeRange(def.id, current).start;
 
   // ---- Header --------------------------------------------------------------------------
@@ -268,18 +273,28 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
             </p>
             <UrgencyProgress label={t(ed.progressText, { verified: topDone, total: tops.length })} />
           </div>
+          {/* The cards scroll; progress above and Verify below stay put. */}
+          <div className="section-editor__cards">
           {issueData && !open && issue ? (
             <>
               {/* P1/P5: once resolved, the agents' argument collapses into one resolved card. */}
               <ResolvedCard issueId={issueData.id} how={issue.how} names={names} fixLines={issue.fixLines} text={current} />
-              <SpecCard from={issueData.specExcerpt.lines[0]} to={issueData.specExcerpt.lines[1]} highlight={2} />
+              {issue.how === 'spec'
+                ? <SpecCard from={issueData.specChange.excerpt[0]} to={issueData.specChange.excerpt[1]} highlight={1} />
+                : <SpecCard from={issueData.specExcerpt.lines[0]} to={issueData.specExcerpt.lines[1]} highlight={2} />}
             </>
           ) : issueData ? (
             <>
               <AgentCard role="builder" label={t(ed.builderSays, names)} text={issueData.builderSays} note={cardNotes.builder} />
               <SpecCard from={issueData.specExcerpt.lines[0]} to={issueData.specExcerpt.lines[1]} highlight={2} />
               <AgentCard
+                key={`reviewer-${issueData.id}`}
                 role="reviewer"
+                why={[
+                  [t(ed.whyRisk), issueData.reasoning.risk],
+                  [t(ed.whyCounter, names), issueData.reasoning.counter],
+                  [t(ed.whyChangeMind), issueData.reasoning.changeMind],
+                ]}
                 label={t(ed.reviewerSays, names)}
                 text={issueData.reviewerSays}
                 note={issue?.status === 'savedAwaitingAgents' ? t(ed.rechecking) : cardNotes.reviewer ?? (issue?.note ? t(ed.stillOpenNote, { note: issue.note }) : undefined)}
@@ -291,6 +306,9 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
                     <button type="button" className="pmr-button" data-accept onClick={() => setEditorMode('diff')}>
                       {t(ed.accept, names)}
                     </button>
+                    <button type="button" className="pmr-button pmr-button--secondary" data-spec-propose onClick={() => { log('click', { target: 'specPropose', issue: issueData.id }); setEditorMode('spec'); }}>
+                      {t(ed.specPropose)}
+                    </button>
                   </div>
                 )}
               </AgentCard>
@@ -301,6 +319,7 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
               {def.specLines && <SpecCard from={def.specLines[0]} to={def.specLines[1]} highlight={0} />}
             </>
           )}
+          </div>
 
           <div
             className="section-editor__actions"
@@ -352,7 +371,7 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
           <div className="code-panel__header">
             <div className="file-tabs" role="tablist">
               {tabs.map((f) => (
-                <button key={f} type="button" role="tab" aria-selected={f === tab} className={`file-tab${f === tab ? ' is-active' : ''}`} onClick={() => setEditorTab(f)}>
+                <button key={f} type="button" role="tab" aria-selected={f === tab} className={`file-tab${f === tab ? ' is-active' : ''}`} onClick={() => { if (editor.mode === 'spec') setEditorMode('edit'); setEditorTab(f); }}>
                   {f}
                 </button>
               ))}
@@ -370,7 +389,23 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
             )}
           </div>
           <div className="code-panel__body">
-            {(editor.mode === 'diff' || editor.mode === 'reject') && issueData ? (
+            {editor.mode === 'spec' && issueData ? (
+              <DiffPreview
+                before={specText(changes)}
+                after={specText([...changes, issueData.id])}
+                title={t(ed.specTitle, names)}
+                meta={t(ed.specMeta)}
+                reason={<><p>{issueData.specChange.reason}</p><p>{t(ed.specAfter)}</p></>}
+                applyLabel={t(ed.specApprove)}
+                onApply={() => {
+                  log('click', { target: 'specApprove', issue: issueData.id });
+                  approveSpecChange(issueData.id);
+                  onToast(t(ed.specApprovedToast, { version: copy.project.spec.nextVersion.text }));
+                  setTimeout(() => ref.current?.querySelector<HTMLElement>('[data-verify]')?.focus({ preventScroll: true }), 30);
+                }}
+                onCancel={() => setEditorMode('edit')}
+              />
+            ) : (editor.mode === 'diff' || editor.mode === 'reject') && issueData ? (
               <DiffPreview
                 before={current}
                 after={applyFix(issueData.id, current)}
@@ -396,9 +431,9 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
               />
             ) : (
               <CodeEditor
-                key={`${tab}:${fixCount}`}
+                key={`${tab}:${isSpec ? changes.length : fixCount}`}
                 file={tab}
-                doc={isSpec ? specText() : current}
+                doc={isSpec ? specText(changes) : current}
                 readOnly={locked}
                 size={CODE_SIZE}
                 label={tab}
@@ -422,13 +457,23 @@ export function SectionEditor({ onToast }: { onToast: (message: string) => void 
   );
 }
 
-const specText = () => specLines(1, 999).map((l) => l.text).join('\n');
-
-function AgentCard({ role, label, text, note, children }: { role: 'builder' | 'reviewer'; label: string; text: string; note?: string; children?: ReactNode }) {
+/** `why` is the agent's fuller case, closed until asked for so the card stays short (IBM symposium feedback). */
+function AgentCard({ role, label, text, note, why, children }: { role: 'builder' | 'reviewer'; label: string; text: string; note?: string; why?: [string, string][]; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  // Opening "Why?" makes the card taller; bring all of it, with its buttons, into view.
+  useEffect(() => { if (open) ref.current?.scrollIntoView({ block: 'nearest' }); }, [open]);
   return (
-    <div className={`pmr-glass agent-card agent-card--${role}`}>
-      <p className="agent-card__label"><Orb role={role} size={18} /><span className="pmr-label">{label}</span></p>
+    <div ref={ref} className={`pmr-glass agent-card agent-card--${role}`}>
+      <p className="agent-card__label"><Orb role={role} size={18} /><span className="pmr-label">{label}</span>
+        {why && (
+          <button type="button" className="link-button agent-card__why" aria-expanded={open} data-why onClick={() => { log('click', { target: 'reviewerWhy', open: !open }); setOpen(!open); }}>
+            {t(ed.whyToggle)}<Icon name={open ? 'chevron-up' : 'chevron-down'} size={14} />
+          </button>
+        )}
+      </p>
       <p className="agent-card__text">{text}</p>
+      {why && open && <dl className="why-list">{why.map(([q, a]) => <Fragment key={q}><dt>{q}</dt><dd>{a}</dd></Fragment>)}</dl>}
       {note && <p className="agent-card__note" aria-live="polite">{note}</p>}
       {children}
     </div>
@@ -439,6 +484,15 @@ function ResolvedCard({ issueId, how, names, fixLines, text }: {
   issueId: number; how?: IssueState['how']; names: { builder: string; reviewer: string };
   fixLines?: { line: number; text: string }[]; text: string;
 }) {
+  if (how === 'spec') {
+    return (
+      <div className="pmr-glass agent-card agent-card--resolved" data-resolved-card>
+        <p className="agent-card__label"><span className="agent-card__check" aria-hidden="true"><Icon name="check" size={12} /></span><span className="pmr-label">{t(ed.specResolvedTitle)}</span></p>
+        <p className="agent-card__text">{issueById(issueId).specChange.resolved}</p>
+        <p className="agent-card__note">{t(ed.specResolvedHow, names)}</p>
+      </div>
+    );
+  }
   if (how === 'rejected' || how === 'overridden') {
     return (
       <div className="pmr-glass agent-card agent-card--resolved">
@@ -466,11 +520,13 @@ function ResolvedCard({ issueId, how, names, fixLines, text }: {
 }
 
 function SpecCard({ from, to, highlight }: { from: number; to: number; highlight: number }) {
-  const rows = specLines(from, to);
+  // from and to are lines of the original spec; approved changes may have moved them.
+  const issues = useScenario((s) => s.issues);
+  const rows = specRows(specChanges(issues)).filter((r) => r.orig >= from && r.orig <= to);
   return (
     <div className="pmr-glass spec-excerpt">
       <p className="agent-card__label"><Icon name="files" size={14} /><span className="pmr-label">{t(ed.theSpec)}</span></p>
-      <p className="spec-excerpt__file">{`${SPEC}  ·  L${from}–${to}`}</p>
+      <p className="spec-excerpt__file">{`${SPEC}  ·  L${rows[0].n}–${rows[rows.length - 1].n}`}</p>
       <ol className="spec-excerpt__lines">
         {rows.map((r, i) => (
           <li key={r.n} className={i >= rows.length - highlight ? 'is-highlight' : undefined}>
@@ -502,21 +558,24 @@ function AboutCard({ sectionId, cs }: { sectionId: string; cs: Collaborator[] })
   );
 }
 
-/** Inline preview of the reviewer's fix: added rows mint, removed rows red, three lines of context. */
+/** Inline preview of the reviewer's fix, or of its proposed spec change (no reject there; Cancel is enough): added rows mint, removed rows red, three lines of context. */
 interface DiffPreviewProps {
   before: string;
   after: string;
   title: string;
   onApply: () => void;
   onCancel: () => void;
-  confirmingReject: boolean;
-  rejectText: string;
-  onReject: () => void;
-  onConfirmReject: () => void;
-  onCancelReject: () => void;
+  meta?: string;
+  reason?: ReactNode;
+  applyLabel?: string;
+  confirmingReject?: boolean;
+  rejectText?: string;
+  onReject?: () => void;
+  onConfirmReject?: () => void;
+  onCancelReject?: () => void;
 }
 
-function DiffPreview({ before, after, title, onApply, onCancel, confirmingReject, rejectText, onReject, onConfirmReject, onCancelReject }: DiffPreviewProps) {
+function DiffPreview({ before, after, title, meta, reason, applyLabel, onApply, onCancel, confirmingReject, rejectText, onReject, onConfirmReject, onCancelReject }: DiffPreviewProps) {
   const rows = diffLines(before, after);
   const keep = new Set<number>();
   rows.forEach((r, i) => {
@@ -527,7 +586,8 @@ function DiffPreview({ before, after, title, onApply, onCancel, confirmingReject
     <div className="diff-preview">
       <div className="diff-preview__head">
         <p className="diff-preview__title">{title}</p>
-        <p className="diff-preview__meta">{t(ed.diffMeta)}</p>
+        <p className="diff-preview__meta">{meta ?? t(ed.diffMeta)}</p>
+        {reason && <div className="diff-preview__reason">{reason}</div>}
       </div>
       <ol className="diff-preview__rows">
         {rows.map((r, i) => {
@@ -554,9 +614,9 @@ function DiffPreview({ before, after, title, onApply, onCancel, confirmingReject
         </div>
       ) : (
         <div className="diff-preview__actions">
-          <button type="button" className="pmr-button" data-diff-apply onClick={onApply}>{t(ed.diffApply)}</button>
-          <button type="button" className="pmr-button pmr-button--secondary" data-diff-reject onClick={onReject}>{t(ed.diffReject)}</button>
-          <button type="button" className="pmr-button pmr-button--secondary" onClick={onCancel}>{t(ed.cancel)}</button>
+          <button type="button" className="pmr-button" data-diff-apply onClick={onApply}>{applyLabel ?? t(ed.diffApply)}</button>
+          {onReject && <button type="button" className="pmr-button pmr-button--secondary" data-diff-reject onClick={onReject}>{t(ed.diffReject)}</button>}
+          <button type="button" className="pmr-button pmr-button--secondary" data-diff-cancel onClick={onCancel}>{t(ed.cancel)}</button>
         </div>
       )}
     </div>

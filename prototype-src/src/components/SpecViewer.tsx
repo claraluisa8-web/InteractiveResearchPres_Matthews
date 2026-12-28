@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { codeFile } from '../lib/code';
 import { copy, t } from '../lib/copy';
 import { useEscape } from '../lib/escape';
+import { specChanges, specText, specVersion } from '../lib/sections';
 import { useScenario } from '../lib/store';
 import { Icon } from './Icon';
 
@@ -9,7 +9,8 @@ import { Icon } from './Icon';
 export function SpecViewer() {
   const setSpecOpen = useScenario((s) => s.setSpecOpen);
   const ref = useRef<HTMLDivElement>(null);
-  const lines = codeFile('recurring-investments.yaml').replace(/\n$/, '').split('\n');
+  const issues = useScenario((s) => s.issues);
+  const lines = specText(specChanges(issues)).replace(/\n$/, '').split('\n');
   const close = () => setSpecOpen(false);
   useEscape(close);
   useEffect(() => {
@@ -23,7 +24,7 @@ export function SpecViewer() {
           <Icon name="files" size={18} />
           <div>
             <h2 id="spec-title" className="spec-viewer__file">{copy.project.spec.file}</h2>
-            <p className="spec-viewer__meta">{t(copy.constellation.specViewer.meta)}</p>
+            <p className="spec-viewer__meta">{t(copy.constellation.specViewer.meta, { version: specVersion(issues) })}</p>
           </div>
           <span className="spec-viewer__lock"><Icon name="lock" size={14} />{t(copy.constellation.specViewer.locked)}</span>
           <button type="button" className="icon-button spec-viewer__close" aria-label={t(copy.chrome.about.close)} data-tip={t(copy.chrome.about.close)} onClick={close}>

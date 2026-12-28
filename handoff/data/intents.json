@@ -205,7 +205,7 @@
         "duplicate"
       ],
       "replies": {
-        "*": "{reviewer} flagged it because the spec says a reused Idempotency-Key returns 409, but the handler never reads the key. {builder} assumed the API gateway handles duplicates, and the gateway isn’t part of this spec."
+        "*": "{reviewer} flagged it because the spec says a reused Idempotency-Key returns 409, but the handler never reads the key. {builder} assumed the API gateway handles duplicates, and the gateway isn’t part of this spec. Without a check, a retried request could create a second recurring investment."
       }
     },
     {
@@ -225,7 +225,7 @@
         "upstream"
       ],
       "replies": {
-        "*": "{reviewer}: The approved spec is the contract, and it doesn’t mention a gateway. If you’re sure, you can Reject this, and the decision is recorded on the receipt with your name."
+        "*": "{reviewer}: The approved spec is the contract, and it doesn’t mention a gateway. If you’re sure the gateway handles it, choose Propose a spec change and I’ll draft it for your approval."
       },
       "phrases": [
         "builder is right",
@@ -250,7 +250,7 @@
         "schema"
       ],
       "replies": {
-        "*": "recurring-investments.yaml v1.2.0 is approved and read-only. createPlan requires an Idempotency-Key header and returns 409 DuplicateRequest when a key is reused."
+        "*": "recurring-investments.yaml is the approved spec. Agents can propose changes to it, and only you can approve them. createPlan requires an Idempotency-Key header and returns 409 DuplicateRequest when a key is reused."
       },
       "phrases": [
         "in the spec",

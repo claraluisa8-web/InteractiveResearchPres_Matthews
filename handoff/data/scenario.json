@@ -11,7 +11,12 @@
       "file": "openapi/recurring-investments.yaml",
       "shortName": "recurring-investments.yaml",
       "version": "v1.2.0",
-      "status": "Approved spec  ·  v1.2.0  ·  attached to you"
+      "status": "Approved spec  ·  v1.2.0  ·  attached to you",
+      "nextVersion": {
+        "text": "v1.3.0",
+        "new": true,
+        "note": "The version once you approve a spec change."
+      }
     },
     "model": {
       "name": "IBM Bob",
@@ -256,7 +261,7 @@
       "new": true
     },
     "specLocked": {
-      "text": "Approved specs are read-only for every agent.",
+      "text": "Agents can propose spec changes. Only you can approve them.",
       "new": true,
       "note": "Same as configurePanel.fields.lockedHelp; shown as a toast when someone types in the spec."
     },
@@ -364,7 +369,7 @@
         "The spec"
       ],
       "lockedOption": "The spec",
-      "lockedHelp": "Approved specs are read-only for every agent.",
+      "lockedHelp": "Agents can propose spec changes. Only you can approve them.",
       "connectsTo": "CONNECTS TO",
       "connectAction": "+ Connect",
       "configurationByRole": {
@@ -892,7 +897,28 @@
         "// Gateway rejects duplicate requests upstream": "{reviewer}: check the key here"
       },
       "acceptFixResult": "data/code/PlanController.reviewer-fix.java (issue 1 part)",
-      "resolvedWhen": "The saved createPlan body references idempotencyKey in a condition before planService.create(...) (any reasonable check counts), OR the user clicks Accept {reviewer}’s fix."
+      "resolvedWhen": "The saved createPlan body references idempotencyKey in a condition before planService.create(...) (any reasonable check counts), OR the user clicks Accept {reviewer}’s fix.",
+      "reasoning": {
+        "new": true,
+        "risk": "If a request times out and the app sends it again, the customer could end up with two recurring investments.",
+        "counter": "It relies on a gateway I can’t see. Nothing in the spec says the gateway checks the key.",
+        "changeMind": "A spec that says the gateway rejects reused keys."
+      },
+      "specChange": {
+        "new": true,
+        "edits": [
+          {
+            "line": 22,
+            "text": "      description: Idempotency-Key already used. The API gateway rejects it."
+          }
+        ],
+        "excerpt": [
+          21,
+          22
+        ],
+        "reason": "If you’re sure the gateway rejects reused keys, the spec should say so. I can’t check the gateway myself, so this rests on your approval.",
+        "resolved": "The spec now says the gateway rejects reused keys. The code stays as it is."
+      }
     },
     {
       "id": 2,
@@ -912,7 +938,36 @@
       ],
       "acceptFixResult": "data/code/PlanController.reviewer-fix.java (issue 2 part)",
       "resolvedWhen": "The saved code mentions Location / URI / ResponseEntity.created(...), OR the user accepts the fix.",
-      "new": true
+      "new": true,
+      "reasoning": {
+        "new": true,
+        "risk": "A client that follows the Location header to open the new plan would have nowhere to go.",
+        "counter": "The id is in the body, but the spec promises the header too, so clients may already rely on it.",
+        "changeMind": "A spec that says the id in the body is enough."
+      },
+      "specChange": {
+        "new": true,
+        "edits": [
+          {
+            "line": 18,
+            "text": "      description: Plan created. The body includes the plan id."
+          },
+          {
+            "line": 19,
+            "text": null
+          },
+          {
+            "line": 20,
+            "text": null
+          }
+        ],
+        "excerpt": [
+          17,
+          18
+        ],
+        "reason": "If the id in the body is enough, the spec shouldn’t promise a header the code doesn’t send. Any client that uses the header would need to change.",
+        "resolved": "The spec no longer promises a Location header. The code stays as it is."
+      }
     }
   ],
   "editor": {
@@ -925,7 +980,7 @@
     "thisSection": "THIS SECTION",
     "verify": "Verify section",
     "next": "Next section",
-    "verifyHelpLocked": "Fix it in the code and save, or view the reviewer agent’s fix. Saving unlocks Verify.",
+    "verifyHelpLocked": "Settle the issue above, or fix it in the code and save.",
     "resolveWithout": "OR RESOLVE WITHOUT EDITING",
     "accept": {
       "text": "View {reviewer}’s fix",
@@ -1199,11 +1254,61 @@
     "overriddenLine": {
       "text": "{reviewer} still flagged this when you verified it. The receipt says so.",
       "new": true
+    },
+    "whyToggle": {
+      "text": "Why?",
+      "new": true,
+      "note": "IBM symposium feedback: the reviewer explains its disagreement in more detail. The short version stays visible; this opens the rest."
+    },
+    "whyRisk": {
+      "text": "What could go wrong",
+      "new": true
+    },
+    "whyCounter": {
+      "text": "Why {builder}’s reason isn’t enough",
+      "new": true
+    },
+    "whyChangeMind": {
+      "text": "What would change my mind",
+      "new": true
+    },
+    "specPropose": {
+      "text": "Propose a spec change",
+      "new": true,
+      "note": "IBM symposium feedback: the reviewer can update the spec, with your approval. For when you side with the builder."
+    },
+    "specTitle": {
+      "text": "{reviewer}’s proposed spec change",
+      "new": true
+    },
+    "specMeta": {
+      "text": "Preview  ·  nothing changes until you approve it",
+      "new": true
+    },
+    "specAfter": {
+      "text": "Your approval goes on the receipt, and whoever reviews your pull request sees the change.",
+      "new": true
+    },
+    "specApprove": {
+      "text": "Approve spec change",
+      "new": true
+    },
+    "specApprovedToast": {
+      "text": "Spec updated to {version}. Verify the section to finish.",
+      "new": true
+    },
+    "specResolvedTitle": {
+      "text": "Spec updated",
+      "new": true
+    },
+    "specResolvedHow": {
+      "text": "Approved by you. {builder} and {reviewer} agree.",
+      "new": true
     }
   },
   "allClear": {
     "receiptTitle": "Verification receipt",
-    "receiptMeta": "{total} of {total} sections verified  ·  against recurring-investments.yaml v1.2.0",
+    "receiptMeta": "{total} of {total} sections verified  ·  against recurring-investments.yaml {version}",
     "columns": [
       "SECTION",
       "WROTE",
@@ -1261,7 +1366,7 @@
       "new": true
     },
     "popupBody": {
-      "text": "All {total} sections are verified against recurring-investments.yaml v1.2.0. Your verification receipt is ready to go with the pull request.",
+      "text": "All {total} sections are verified against recurring-investments.yaml {version}. Your verification receipt is ready to go with the pull request.",
       "new": true
     },
     "popupSecondary": {
@@ -1287,6 +1392,10 @@
     },
     "acceptedFix": {
       "text": "Accepted {reviewer}’s fix",
+      "new": true
+    },
+    "specApproved": {
+      "text": "Spec change approved by you",
       "new": true
     }
   },
@@ -1366,6 +1475,15 @@
     },
     "noMatches": {
       "text": "No one by that name",
+      "new": true
+    },
+    "descriptionSpecKey": {
+      "text": "Idempotency-Key required; the API gateway rejects reuse",
+      "new": true,
+      "note": "Replaces the Idempotency-Key bullet when the spec change for issue 1 was approved."
+    },
+    "descriptionSpecBullet": {
+      "text": "Spec updated to {version}, approved by {you}",
       "new": true
     }
   },
@@ -1589,6 +1707,16 @@
     "mergeButton": {
       "text": "Merge pull request",
       "new": true
+    },
+    "specCheck": {
+      "title": {
+        "text": "Spec change",
+        "new": true
+      },
+      "meta": {
+        "text": "{version}  ·  approved by you",
+        "new": true
+      }
     }
   },
   "recap": {
@@ -1903,11 +2031,11 @@
     },
     "specViewer": {
       "meta": {
-        "text": "Approved spec  ·  v1.2.0  ·  read-only",
+        "text": "Approved spec  ·  {version}  ·  read-only",
         "new": true
       },
       "locked": {
-        "text": "Approved specs are read-only for every agent.",
+        "text": "Agents can propose spec changes. Only you can approve them.",
         "new": true
       }
     },

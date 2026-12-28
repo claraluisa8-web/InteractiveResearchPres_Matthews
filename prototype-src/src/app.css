@@ -896,6 +896,17 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .build-card__next .pmr-button { display: inline-flex; align-items: center; gap: 6px; }
 .build-card__files-label { margin: 16px 0 0 2px; }
 .agent-card__fix { margin: 10px 0 0 6px; }
+.agent-card__fix .pmr-button { width: 100%; }
+.agent-card__fix .pmr-button + .pmr-button { margin-top: 8px; }
+/* The reviewer's fuller reasoning, opened with "Why?" beside its label. */
+.agent-card__label .agent-card__why { margin: 0 0 0 auto; line-height: 16px; }
+.agent-card__label .agent-card__why .codicon { color: inherit; }
+.why-list { margin: 10px 0 0 6px; font-size: 12px; line-height: 18px; }
+.why-list dt { font-weight: 600; }
+.why-list dd { margin: 2px 0 10px; }
+.diff-preview__reason { max-width: 640px; margin-top: 10px; font-size: 13px; line-height: 20px; }
+.diff-preview__reason p { margin: 0; }
+.diff-preview__reason p + p { margin-top: 4px; }
 .agent-card__fix-help { margin: 0 0 8px; font-size: 12px; line-height: 18px; }
 .chip--file { font: 500 11px/15px var(--pmr-font); cursor: pointer; white-space: pre; }
 .chip--file.is-active { background: var(--pmr-chip-tint); border-color: rgba(138, 130, 253, 0.55); color: var(--pmr-chip-text); }
@@ -1165,7 +1176,10 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .nav-button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; color: var(--pmr-text); }
 .nav-button:hover { border-color: var(--pmr-btn-2-stroke); }
 
-.section-editor__left { display: flex; flex-direction: column; gap: 14px; padding: 20px 0 20px 24px; min-height: 0; overflow-y: auto; }
+/* Cards keep their full height and scroll between the progress bar and Verify. */
+.section-editor__cards { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.section-editor__cards > * { flex: none; }
+.section-editor__left { display: flex; flex-direction: column; gap: 10px; padding: 20px 0 20px 24px; min-height: 0; }
 .agent-card, .spec-excerpt { padding: 14px 16px 18px; border-radius: var(--pmr-r-card); box-shadow: none; }
 .agent-card--builder { border-color: var(--pmr-builder-card-stroke); background: linear-gradient(rgba(61, 123, 255, 0.07), rgba(61, 123, 255, 0.07)), var(--pmr-glass); }
 .agent-card--reviewer { border-color: var(--pmr-reviewer-card-stroke); background: linear-gradient(rgba(124, 92, 255, 0.08), rgba(124, 92, 255, 0.08)), var(--pmr-glass); }
@@ -1186,7 +1200,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.32); }
 .spec-excerpt { min-width: 0; overflow: hidden; }
 .spec-excerpt__file { overflow-wrap: anywhere; white-space: normal; }
 
-.section-editor__actions { margin-top: auto; padding-top: 10px; }
+.section-editor__actions { flex: none; }
 .section-editor__row { display: flex; gap: 12px; margin-top: 8px; }
 .section-editor__row .pmr-button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .section-editor__row--tight .pmr-button { flex: none; }
@@ -1609,7 +1623,7 @@ textarea.input::placeholder { color: var(--pmr-text-2); opacity: 1; }
 .recap__actions { flex-wrap: wrap; }
 
 /* Feedback round 6: progress through verification, at the top of the editor's left column. */
-.section-editor__progress { margin: 0 0 14px; }
+.section-editor__progress { margin: 0; }
 .section-editor__progress-text { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; font-size: 12px; line-height: 16px; }
 .section-editor__progress .progress-track { margin-top: 6px; }
 

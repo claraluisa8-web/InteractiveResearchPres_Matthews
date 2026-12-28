@@ -327,3 +327,12 @@ Measured with Playwright at 4× in Chromium and WebKit (ink box centre vs shape 
 - Clara: the builder's pop-up sat above the chat box while the reviewer's sat top right. Both now appear only top right. The builder's start message no longer appears as a bubble above the composer, whether the build starts from the button or a typed message; its update card is the answer. Replies to other typed messages still appear above the composer.
 - The builder's card no longer closes when a reviewer joins, so the two cards show together. The tester suggestion closes both. With a tester already on the team, the builder's card closes after the same 4 s, so it can't hold back the issue.
 - Clara: the suggested tester stayed on screen after being turned down, until the issue appeared. "Not now", Esc and "Adjust first" now clear its icon, dotted line, team rail row, the reviewer's ring and the "1 suggestion" pill at once. This replaces the earlier behavior where a dismissed suggestion could be reopened; a tester can still be added from the + menu.
+
+## Prototype: reviewer reasoning and spec changes (2026-12-28, IBM symposium feedback)
+- **"Why?" on the reviewer's card** opens its fuller case: what could go wrong, why the builder's reason isn't enough, what would change its mind (`issues[].reasoning`). Closed by default so the card stays short.
+- **"Propose a spec change"** is a third way to settle an issue, for when you side with the builder. The reviewer drafts the edit, shown as a before and after; only "Approve spec change" applies it. Focus starts on Cancel, so Enter alone never approves. The code stays as it is and you still verify the section.
+- An approved change takes the spec to v1.3.0 everywhere it's shown (spec tab, viewer, receipt, all-clear pop-up, PR text), adds "Spec change approved by you" to the receipt, and adds a "Spec change" check to the PR card.
+- The rule "Approved specs are read-only for every agent" is now "Agents can propose spec changes. Only you can approve them."
+- Editor's left column: the cards scroll between the progress bar and Verify, which stay in view; gaps went from 14px to 10px so both choices fit without scrolling.
+- Not handled: the sample contract tests still check for the 409 and the Location header after a spec change.
+- Not in the Figma frames.

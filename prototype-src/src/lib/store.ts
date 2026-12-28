@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { copy, t } from './copy';
 import { codeFile } from './code';
 import { pickSlot, slotPoint, YOU_TEAM } from './layout';
-import { applyFix, changedLines, diffLines, initialIssues, initialSections, issueMet, originalFile, safeRange, sectionById } from './sections';
+import { applyFix, changedLines, diffLines, initialIssues, initialSections, issueMet, originalFile, safeRange, sectionById, specChanges, specVersion } from './sections';
 import { isGhost, type AgentRole, type Collaborator, type IssueState, type Milestones, type Recommendation, type ReviewStage, type RightPanel, type SectionState, type ThreadMessage, type View } from './types';
 
 export const IDENTITY_VIEW: View = { x: 0, y: 0, k: 1 };
@@ -83,7 +83,7 @@ interface ScenarioState {
   /** 06b: the sections panel, for one line (ids of its two ends). */
   sectionsLine: [string, string] | null;
   /** 07: the section-scoped editor. `tab` is the file shown (the spec tab is read-only). */
-  editor: { section: string; tab: string; mode: 'edit' | 'diff' | 'reject'; readOnly?: boolean } | null;
+  editor: { section: string; tab: string; mode: 'edit' | 'diff' | 'reject' | 'spec'; readOnly?: boolean } | null;
   /** Orbs ringed by hovering something linked to them (rail row, section row). */
   linkIds: string[] | null;
   /** Latest line from each agent in the editor's left-column cards. */
@@ -137,13 +137,15 @@ interface ScenarioState {
   closeSections: () => void;
   openSection: (id: string, tab?: string) => void;
   closeEditor: () => void;
-  setEditorMode: (mode: 'edit' | 'diff' | 'reject') => void;
+  setEditorMode: (mode: 'edit' | 'diff' | 'reject' | 'spec') => void;
   setEditorTab: (tab: string) => void;
   /** Save a file from the section editor; returns the issue ids now waiting on a recheck. */
   saveSectionFile: (file: string, scope?: number[]) => number[];
   recheck: (ids: number[]) => void;
   acceptFix: (issue: number) => void;
   rejectIssue: (issue: number) => void;
+  /** Settle an issue by approving the reviewer's proposed change to the spec. */
+  approveSpecChange: (issue: number) => void;
   verifySection: (id: string) => void;
   /** Round 8: verify every section that only needed an overview, once the errors are verified. */
   verifyMany: (ids: string[]) => void;
@@ -180,6 +182,19 @@ interface ScenarioState {
   pushReply: (reply: Omit<Reply, 'id'>) => number;
   updateReply: (id: number, patch: Partial<Reply>) => void;
   dismissReply: (id: number) => void;
+}
+
+/** The drafted pull request text, with any spec change you approved. */
+function prDescription(issues: Record<number, IssueState>): string {
+  const pr = copy.pullRequest;
+  const changes = specChanges(issues);
+  if (!changes.length) return pr.descriptionValue;
+  const version = specVersion(issues);
+  const lines = pr.descriptionValue.replace(copy.project.spec.version, version).split('\n');
+  const key = lines.findIndex((l) => l.includes('Idempotency-Key'));
+  if (changes.includes(1)) lines[key] = `•  ${t(pr.descriptionSpecKey)}`;
+  lines.splice(key + 1, 0, `•  ${t(pr.descriptionSpecBullet, { version, you: copy.people.you.fullName })}`);
+  return lines.join('\n');
 }
 
 /** Words that agree to a reviewer's suggested change. */
@@ -573,6 +588,13 @@ export const useScenario = create<ScenarioState>()(
           editor: s.editor ? { ...s.editor, mode: 'edit' } : null,
         })),
 
+      // The reviewer drafts the change; only this click, yours, puts it in the spec. The code stays as it is.
+      approveSpecChange: (issue) =>
+        set((s) => ({
+          issues: { ...s.issues, [issue]: { id: issue, status: 'resolved', how: 'spec' } },
+          editor: s.editor ? { ...s.editor, mode: 'edit' } : null,
+        })),
+
       verifySection: (id) => {
         const s = get();
         const sections = { ...s.sections, [id]: { ...s.sections[id], status: 'verified' as const } };
@@ -659,6 +681,8 @@ export const useScenario = create<ScenarioState>()(
           collaborators,
           seq,
           rightPanel: 'pr',
+          // Drafted from the receipt: an approved spec change is named, unless you've edited the text.
+          ...(s.pr.description === copy.pullRequest.descriptionValue ? { pr: { ...s.pr, description: prDescription(s.issues) } } : {}),
           sectionsLine: null,
           editor: null,
           popover: null,

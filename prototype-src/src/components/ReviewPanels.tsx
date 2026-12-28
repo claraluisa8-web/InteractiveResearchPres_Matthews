@@ -3,7 +3,7 @@ import { copy, t } from '../lib/copy';
 import { useEscape } from '../lib/escape';
 import { toScreen, useGeometry } from '../lib/geometry';
 import { caughtPerLine, footnote, receiptRows, receiptText, unopenedCount } from '../lib/receipt';
-import { topSections } from '../lib/sections';
+import { specChanges, specVersion, topSections } from '../lib/sections';
 import { log } from '../lib/log';
 import { usePopupFocus } from '../lib/usePopupFocus';
 import { initials, mateTone } from '../lib/status';
@@ -55,7 +55,7 @@ export function ReceiptPanel({ onToast }: { onToast: (message: string) => void }
       <header className="right-panel__header">
         <div>
           <h2 id="receipt-title" className="right-panel__title">{merged ? t(rc.receiptTitleMerged) : ac.receiptTitle}</h2>
-          <p className="right-panel__meta">{t(ac.receiptMeta, { total: rows.length })}</p>
+          <p className="right-panel__meta">{t(ac.receiptMeta, { total: rows.length, version: specVersion(issues) })}</p>
         </div>
         <button type="button" className="icon-button" aria-label={t(ac.close)} data-tip={t(ac.close)} onClick={close}>
           <Icon name="close" />
@@ -257,6 +257,7 @@ export function PRStatusCard() {
   const total = collaborators.some((c) => c.role === 'tester' && c.status === 'active') ? 8 : 7;
   const hasTester = total === 8;
   const [receipt, tests, review] = tr.checks;
+  const issues = useScenario((s) => s.issues);
   return (
     <section className="pmr-glass pr-status" aria-labelledby="pr-status-title">
       <h2 id="pr-status-title" className="right-panel__title">{tr.prTitle}</h2>
@@ -266,6 +267,12 @@ export function PRStatusCard() {
           <li>
             <Icon name="pass-filled" className="is-pass" />
             <span><span className="pr-status__title">{receipt.title}</span><span className="pr-status__meta">{t(receipt.meta, { total })}</span></span>
+          </li>
+        )}
+        {specChanges(issues).length > 0 && (
+          <li>
+            <Icon name="pass-filled" className="is-pass" />
+            <span><span className="pr-status__title">{t(tr.specCheck.title)}</span><span className="pr-status__meta">{t(tr.specCheck.meta, { version: specVersion(issues) })}</span></span>
           </li>
         )}
         {hasTester && (
@@ -615,7 +622,7 @@ export function AllClearPopup() {
       <div ref={ref} className="pmr-glass dialog all-clear" role="dialog" aria-modal="true" aria-labelledby="all-clear-title">
         <span className="all-clear__check" aria-hidden="true"><Icon name="check" size={20} /></span>
         <h2 id="all-clear-title" className="dialog__title">{t(ac.popupTitle)}</h2>
-        <p className="dialog__body">{t(ac.popupBody, { total })}</p>
+        <p className="dialog__body">{t(ac.popupBody, { total, version: specVersion(useScenario.getState().issues) })}</p>
         <div className="dialog__actions">
           <button type="button" className="pmr-button pmr-button--secondary" onClick={() => { setAllClearOpen(false); setRightPanel('receipt'); }}>
             {t(ac.popupSecondary)}

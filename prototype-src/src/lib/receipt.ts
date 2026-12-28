@@ -1,6 +1,6 @@
 import { copy, t } from './copy';
 import { lineId } from './layout';
-import { sectionById, topSections, type SectionRole } from './sections';
+import { sectionById, specVersion, topSections, type SectionRole } from './sections';
 import { firstOf } from './store';
 import type { Collaborator, IssueState, SectionState } from './types';
 
@@ -40,9 +40,11 @@ export function receiptRows(cs: Collaborator[], sections: Record<string, Section
     const units = def.children ?? [def.id];
     const bulk = units.every((k) => sections[k]?.via === 'bulk');
     const opened = units.some((k) => sections[k]?.opened);
-    const note = issueIds.some((i) => issues[i]?.how === 'accepted')
-      ? t(ac.acceptedFix, { reviewer: nameFor('reviewer', cs) ?? '' })
-      : bulk ? t(opened ? ac.verifiedTogetherOpened : ac.verifiedTogether) : undefined;
+    const decisions = [
+      issueIds.some((i) => issues[i]?.how === 'accepted') && t(ac.acceptedFix, { reviewer: nameFor('reviewer', cs) ?? '' }),
+      issueIds.some((i) => issues[i]?.how === 'spec') && t(ac.specApproved),
+    ].filter(Boolean).join('  ·  ');
+    const note = decisions || (bulk ? t(opened ? ac.verifiedTogetherOpened : ac.verifiedTogether) : undefined);
     return { id: def.id, section: def.label, mono: def.mono, wrote: wrote.join(' + ') || '—', reviewed, tested, note };
   });
 }
@@ -65,7 +67,7 @@ export function receiptText(cs: Collaborator[], sections: Record<string, Section
   const [c1, c2, c3, c4] = ac.columns;
   return [
     t(ac.plainTitle, { repo: copy.project.repo, branch: copy.project.branch }).replace(/\s+·\s+/g, ' · '),
-    t(ac.receiptMeta, { total }).replace(/\s+·\s+/g, ' · '),
+    t(ac.receiptMeta, { total, version: specVersion(issues) }).replace(/\s+·\s+/g, ' · '),
     '',
     pad(c1, widths[0]) + pad(c2, widths[1]) + pad(c3, widths[2]) + c4,
     ...rows.flatMap((r) => [pad(r.section, widths[0]) + pad(r.wrote, widths[1]) + pad(r.reviewed, widths[2]) + r.tested, ...(r.note ? [`  ${r.note}`] : [])]),

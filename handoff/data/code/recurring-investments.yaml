@@ -3,7 +3,7 @@ info:
   title: Recurring Investments API
   version: 1.2.0
   x-ticket: INV-2143
-  description: Approved spec for INV-2143. Agents may read it but never edit it.
+  description: Approved spec for INV-2143. Agents may propose changes; a person approves them.
 servers:
   - url: /v1
 components:
